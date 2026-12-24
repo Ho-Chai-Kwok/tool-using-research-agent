@@ -13,6 +13,7 @@ status: in progress
 - Projects take as many runs as the plan needs at this pace; extend end_date rather than making commits bigger.
 - Do NOT add Co-Authored-By or any other AI attribution lines to commit messages.
 - No emojis in code, docs or commit messages.
+- Before starting a project, check that its repo exists on GitHub and that you can push to it. If not, stop and ask me to create the repo or update the permissions; do not create it yourself, and do not log work in ai-portfolio-tracker until its commits are on GitHub.
 
 ## Project
 **tool-using-research-agent** (GenAI / agents, full-stack)
