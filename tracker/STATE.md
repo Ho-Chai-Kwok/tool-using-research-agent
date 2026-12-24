@@ -1,0 +1,47 @@
+# State
+
+Progress tracker for the portfolio projects. Moved here from Ho-Chai-Kwok/sentiment-mlops-pipeline (done 2026-12-20).
+
+current_project: tool-using-research-agent
+repo: Ho-Chai-Kwok/tool-using-research-agent
+start_date: 2026-12-22
+end_date: 2027-01-02
+status: in progress
+
+## User preferences (override the scheduled prompt where they differ)
+- Tiny pushes: exactly 1 small commit per run, about 30-60 minutes of human work: roughly 20-60 changed lines incl. tests, never more than ~80 (lockfiles/generated files excluded). One focused change: a function, a test, a small fix or a docs tweak.
+- Projects take as many runs as the plan needs at this pace; extend end_date rather than making commits bigger.
+- Do NOT add Co-Authored-By or any other AI attribution lines to commit messages.
+- No emojis in code, docs or commit messages.
+
+## Project
+**tool-using-research-agent** (GenAI / agents, full-stack)
+   - Pitch: an LLM agent that answers research questions by planning, calling typed tools (web search stub, calculator, document lookup) and citing its steps, with a trace viewer and an offline evaluation suite.
+   - Stack: Python 3.12, FastAPI, pydantic, provider-agnostic LLM client (OpenAI or Anthropic from env, deterministic mock fallback), SQLite traces, React + TypeScript (Vite), pytest, vitest, Docker Compose, GitHub Actions.
+   - Shows: agent loop design, tool calling with schema validation, guardrails (step and cost limits), tracing, LLM evaluation, typed frontend, CI without API keys.
+   - Plan: (1) scaffold, CI; (2) LLM client interface + mock; (3) tool registry with pydantic schemas; (4) calculator and document lookup tools; (5) agent loop (plan, act, observe) with step limit; (6) structured final answer with citations; (7) trace model + SQLite store; (8) FastAPI /ask and /traces; (9) streaming steps over SSE; (10) eval dataset + exact-match and tool-use metrics; (11) eval CLI with a CI regression gate; (12) Vite + TypeScript frontend scaffold; (13) ask form and streamed steps view; (14) trace viewer; (15) Docker Compose; (16-17) README, diagram, HOW_IT_WORKS.
+
+## Plan
+- (1) scaffold, CI
+- (2) LLM client interface + mock
+- (3) tool registry with pydantic schemas
+- (4) calculator and document lookup tools
+- (5) agent loop (plan, act, observe) with step limit
+- (6) structured final answer with citations
+- (7) trace model + SQLite store
+- (8) FastAPI /ask and /traces
+- (9) streaming steps over SSE
+- (10) eval dataset + exact-match and tool-use metrics
+- (11) eval CLI with a CI regression gate
+- (12) Vite + TypeScript frontend scaffold
+- (13) ask form and streamed steps view
+- (14) trace viewer
+- (15) Docker Compose
+- (16-17) README, diagram, HOW_IT_WORKS
+
+## Progress log
+(Each run appends one line: date, morning/afternoon, what was done.)
+- 2026-12-24 morning (step 1, part 1): Rebuilt the project scaffold, because the original commits from 2026-12-22 never reached GitHub. Tracker moved in from sentiment-mlops-pipeline; Python 3.12 package (src layout, pyproject with pytest, Ruff and strict mypy config), `__version__` plus a smoke test, short README describing the planned agent. Next: GitHub Actions CI (ruff, mypy, pytest).
+
+## Upcoming options
+(None yet. Options for the project after tool-using-research-agent go here. Choose by putting 1, 2 or 3 on the choice line in tracker/NEXT.md; option 1 is used if nothing is chosen.)
