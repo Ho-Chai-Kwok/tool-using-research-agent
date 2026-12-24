@@ -42,6 +42,7 @@ status: in progress
 ## Progress log
 (Each run appends one line: date, morning/afternoon, what was done.)
 - 2026-12-24 morning (step 1, part 1): Rebuilt the project scaffold, because the original commits from 2026-12-22 never reached GitHub. Tracker moved in from sentiment-mlops-pipeline; Python 3.12 package (src layout, pyproject with pytest, Ruff and strict mypy config), `__version__` plus a smoke test, short README describing the planned agent. Next: GitHub Actions CI (ruff, mypy, pytest).
+- 2026-12-24 morning (step 1, done): Rebuilt the GitHub Actions CI workflow, also lost on 2026-12-22 (Python 3.12, pip cache, ruff lint, ruff format check, strict mypy, pytest) with per-branch concurrency cancelling; CI badge in the README. Next: step 2, LLM client interface and a deterministic mock.
 
 ## Upcoming options
 (None yet. Options for the project after tool-using-research-agent go here. Choose by putting 1, 2 or 3 on the choice line in tracker/NEXT.md; option 1 is used if nothing is chosen.)

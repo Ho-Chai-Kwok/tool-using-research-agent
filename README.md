@@ -1,5 +1,7 @@
 # tool-using-research-agent
 
+[![CI](https://github.com/Ho-Chai-Kwok/tool-using-research-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/Ho-Chai-Kwok/tool-using-research-agent/actions/workflows/ci.yml)
+
 An LLM agent that answers research questions by planning, calling typed tools and citing the
 steps behind its answer.
 
