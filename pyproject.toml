@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }
 authors = [{ name = "Ho Chai Kwok" }]
-dependencies = []
+dependencies = ["pydantic>=2.8"]
 
 [project.optional-dependencies]
 anthropic = ["anthropic>=2.25"]
