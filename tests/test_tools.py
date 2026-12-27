@@ -3,7 +3,8 @@ from typing import Any
 import pytest
 from pydantic import BaseModel, Field, ValidationError
 
-from research_agent.tools import Tool
+from research_agent.llm import ToolCall
+from research_agent.tools import Tool, ToolRegistry, UnknownToolError
 
 
 class RepeatArgs(BaseModel):
@@ -34,3 +35,22 @@ def test_invalid_arguments_never_reach_the_function(arguments: dict[str, Any]) -
     with pytest.raises(ValidationError):
         tool.run(arguments)
     assert calls == []
+
+
+def test_registry_runs_the_tool_named_in_the_call() -> None:
+    shout = Tool("shout", "Upper-case a text.", RepeatArgs, lambda args: args.text.upper())
+    registry = ToolRegistry([REPEAT, shout])
+
+    assert registry.tools == (REPEAT, shout)
+    assert registry.run(ToolCall("shout", {"text": "ab"})) == "AB"
+
+
+def test_registry_rejects_duplicate_names() -> None:
+    registry = ToolRegistry([REPEAT])
+    with pytest.raises(ValueError, match="'repeat' is already registered"):
+        registry.register(REPEAT)
+
+
+def test_unknown_tool_error_lists_the_available_tools() -> None:
+    with pytest.raises(UnknownToolError, match="'search'; available tools: repeat"):
+        ToolRegistry([REPEAT]).run(ToolCall("search", {}))
