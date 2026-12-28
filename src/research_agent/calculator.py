@@ -4,6 +4,10 @@ import ast
 import math
 import operator
 
+from pydantic import BaseModel, Field
+
+from research_agent.tools import Tool
+
 # No power operator: a short input such as 9**9**9 could hang the process.
 _BINARY = {
     ast.Add: operator.add,
@@ -38,3 +42,22 @@ def calculate(expression: str) -> str:
     if not math.isfinite(value):
         raise ValueError("the result is too large")
     return str(value)
+
+
+class CalculatorArgs(BaseModel):
+    """What the model must supply to use the calculator."""
+
+    # The cap bounds how deeply an expression can nest and how large its integers can grow.
+    expression: str = Field(
+        min_length=1,
+        max_length=200,
+        description="Arithmetic using numbers, + - * / and parentheses, e.g. (2 + 3) * 4",
+    )
+
+
+CALCULATOR = Tool(
+    name="calculator",
+    description="Evaluate an arithmetic expression exactly as written and return the result.",
+    args_model=CalculatorArgs,
+    func=lambda args: calculate(args.expression),
+)
