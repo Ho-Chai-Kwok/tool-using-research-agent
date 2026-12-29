@@ -1,4 +1,8 @@
-from research_agent.documents import Document, search_documents
+import pytest
+
+from research_agent.documents import Document, create_document_lookup, search_documents
+from research_agent.llm import ToolCall
+from research_agent.tools import ToolRegistry
 
 TOWER = Document("tower", "Eiffel Tower", "The tower in Paris is 330 metres tall.")
 BRIDGE = Document("bridge", "Tower Bridge", "The bridge in London opened in 1894.")
@@ -24,3 +28,21 @@ def test_equal_scores_keep_document_order_and_respect_the_limit() -> None:
 def test_no_shared_word_returns_nothing() -> None:
     assert search_documents("volcano", DOCUMENTS) == ()
     assert search_documents("", DOCUMENTS) == ()
+
+
+def test_lookup_tool_returns_each_match_with_its_id() -> None:
+    registry = ToolRegistry([create_document_lookup(DOCUMENTS)])
+    assert registry.run(ToolCall("document_lookup", {"query": "paris"})) == (
+        "[tower] Eiffel Tower\nThe tower in Paris is 330 metres tall.\n\n"
+        "[river] Seine\nThe river in Paris is 777 km long."
+    )
+
+
+def test_lookup_tool_says_when_nothing_matches() -> None:
+    tool = create_document_lookup(DOCUMENTS)
+    assert tool.run({"query": "volcano"}) == "No matching documents."
+
+
+def test_lookup_tool_rejects_duplicate_ids() -> None:
+    with pytest.raises(ValueError, match="unique"):
+        create_document_lookup([TOWER, TOWER])
