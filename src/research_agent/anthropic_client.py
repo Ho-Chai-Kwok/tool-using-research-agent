@@ -6,17 +6,20 @@ from typing import cast
 import anthropic
 from anthropic.types import MessageParam
 
-from research_agent.llm import LLMResponse, Message
+from research_agent.llm import LLMResponse, Message, ToolSpec
 
 
 class AnthropicClient:
-    """Text only for now: tools are not sent, so the model cannot ask to call one."""
+    """Text only for now: offering tools is an error until tool calls are supported."""
 
     def __init__(self, client: anthropic.Anthropic, model: str) -> None:
         self._client = client
         self._model = model
 
-    def complete(self, messages: Sequence[Message]) -> LLMResponse:
+    def complete(self, messages: Sequence[Message], tools: Sequence[ToolSpec] = ()) -> LLMResponse:
+        # Dropping the tools silently would leave the model guessing instead of using them.
+        if tools:
+            raise NotImplementedError("AnthropicClient does not support tools yet")
         # The system prompt is a separate parameter in this API, not a message.
         system = "\n\n".join(m.content for m in messages if m.role == "system")
         turns = [{"role": m.role, "content": m.content} for m in messages if m.role != "system"]

@@ -3,7 +3,7 @@ from typing import Any
 import pytest
 from pydantic import BaseModel, Field, ValidationError
 
-from research_agent.llm import ToolCall
+from research_agent.llm import LLMResponse, Message, MockLLMClient, ToolCall, ToolSpec
 from research_agent.tools import Tool, ToolRegistry, UnknownToolError
 
 
@@ -43,6 +43,18 @@ def test_registry_runs_the_tool_named_in_the_call() -> None:
 
     assert registry.tools == (REPEAT, shout)
     assert registry.run(ToolCall("shout", {"text": "ab"})) == "AB"
+
+
+def test_registry_specs_can_be_offered_to_an_llm_client() -> None:
+    registry = ToolRegistry([REPEAT])
+    client = MockLLMClient([LLMResponse(text="ok"), LLMResponse(text="ok")])
+    messages = [Message("user", "Repeat ab")]
+
+    client.complete(messages, registry.specs)
+    client.complete(messages)
+
+    expected = ToolSpec("repeat", "Repeat a text.", REPEAT.input_schema)
+    assert client.offered_tools == [(expected,), ()]
 
 
 def test_registry_rejects_duplicate_names() -> None:

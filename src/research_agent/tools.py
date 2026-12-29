@@ -6,7 +6,7 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from research_agent.llm import ToolCall
+from research_agent.llm import ToolCall, ToolSpec
 
 
 @dataclass(frozen=True)
@@ -45,6 +45,11 @@ class ToolRegistry:
     def tools(self) -> tuple[Tool[Any], ...]:
         """All tools in registration order, so prompts built from them are stable."""
         return tuple(self._tools.values())
+
+    @property
+    def specs(self) -> tuple[ToolSpec, ...]:
+        """Descriptions of all tools, ready to pass to an LLM client."""
+        return tuple(ToolSpec(t.name, t.description, t.input_schema) for t in self.tools)
 
     def register(self, tool: Tool[Any]) -> None:
         # Replacing a tool silently would change what the agent does, so refuse instead.
