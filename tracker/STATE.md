@@ -5,7 +5,7 @@ Progress tracker for the portfolio projects. Moved here from Ho-Chai-Kwok/sentim
 current_project: tool-using-research-agent
 repo: Ho-Chai-Kwok/tool-using-research-agent
 start_date: 2026-12-22
-end_date: 2027-01-02
+end_date: 2027-01-20
 status: in progress
 
 ## User preferences (override the scheduled prompt where they differ)
@@ -56,6 +56,7 @@ status: in progress
 - 2026-12-29 morning (step 4, done): `create_document_lookup` in `documents.py`, which builds a document lookup `Tool` over a given set of documents; each result starts with its `[id]` so answers can cite it, no match is reported as a normal result and duplicate ids are rejected, plus 3 tests (about 60 lines). Next: step 5, part 1, pass the tool schemas to the LLM client (extend the `LLMClient` protocol and the mock) before writing the agent loop.
 - 2026-12-29 afternoon (step 5, part 1): `ToolSpec` in `llm.py` (name, description, argument schema) and an optional `tools` argument on `LLMClient.complete`; `ToolRegistry.specs` builds the specs and the mock records which tools each call was offered, plus 2 tests (about 50 lines). `AnthropicClient` raises `NotImplementedError` when offered tools, because it cannot send them or read tool calls yet. Next: step 5, part 2, represent tool calls and their results in the message history (with call ids), then the agent loop on the mock; Anthropic tool support after that.
 - 2026-12-30 morning (step 5, part 2): `ToolCall` in `llm.py` now has an `id`, and `Message` can hold the assistant's tool calls or, with the new "tool" role, one result with its `tool_call_id`; mismatched combinations raise `ValueError`, plus tests (about 80 lines). `AnthropicClient` rejects histories that contain tool calls or results, because it cannot send them yet. Next: step 5, part 3, the agent loop on the mock (call the model, run its tool calls, append the results, stop at the answer or the step limit).
+- 2026-12-30 afternoon (step 5, part 3): `agent.py` with `run_agent`, the agent loop: it calls the model with the tool specs, runs the requested tools, appends their results and stops at an answer or after `max_steps` model calls, returning an `AgentRun` with the answer (None at the limit) and the full history, plus 3 tests on the mock (about 75 lines). Tool errors still propagate and end the run. Next: step 5, part 4, report tool errors (unknown tool, invalid arguments, failed calculation) back to the model as results so it can recover; Anthropic tool support after that.
 
 ## Upcoming options
 (None yet. Options for the project after tool-using-research-agent go here. Choose by putting 1, 2 or 3 on the choice line in tracker/NEXT.md; option 1 is used if nothing is chosen.)
