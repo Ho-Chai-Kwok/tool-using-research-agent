@@ -6,7 +6,7 @@ import httpx2
 import pytest
 
 from research_agent.anthropic_client import AnthropicClient
-from research_agent.llm import LLMClient, LLMResponse, Message, ToolSpec
+from research_agent.llm import LLMClient, LLMResponse, Message, ToolCall, ToolSpec
 
 
 def make_client(stop_reason: str, requests: list[dict[str, Any]]) -> LLMClient:
@@ -45,4 +45,19 @@ def test_offering_tools_fails_before_any_request_is_sent() -> None:
 
     with pytest.raises(NotImplementedError, match="does not support tools yet"):
         make_client("end_turn", requests).complete([Message("user", "Hi")], [tool])
+    assert requests == []
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        Message("assistant", "", tool_calls=(ToolCall("call_1", "calculator", {}),)),
+        Message("tool", "42", tool_call_id="call_1"),
+    ],
+)
+def test_tool_history_fails_before_any_request_is_sent(message: Message) -> None:
+    requests: list[dict[str, Any]] = []
+
+    with pytest.raises(NotImplementedError, match="does not support tools yet"):
+        make_client("end_turn", requests).complete([Message("user", "Hi"), message])
     assert requests == []

@@ -6,9 +6,29 @@ from typing import Any, Literal, Protocol
 
 
 @dataclass(frozen=True)
+class ToolCall:
+    """A model's request to run a tool; the arguments are not validated yet."""
+
+    id: str  # Set by the model's provider; the result must repeat it.
+    name: str
+    arguments: Mapping[str, Any]
+
+
+@dataclass(frozen=True)
 class Message:
-    role: Literal["system", "user", "assistant"]
+    """One entry in the conversation; a "tool" message holds the result of one tool call."""
+
+    role: Literal["system", "user", "assistant", "tool"]
     content: str
+    tool_calls: tuple[ToolCall, ...] = ()
+    tool_call_id: str | None = None
+
+    def __post_init__(self) -> None:
+        # Providers reject such histories too, but only after a request and less clearly.
+        if self.tool_calls and self.role != "assistant":
+            raise ValueError(f"a {self.role} message cannot contain tool calls")
+        if (self.role == "tool") != bool(self.tool_call_id):
+            raise ValueError("tool messages, and only they, need a tool_call_id")
 
 
 @dataclass(frozen=True)
@@ -18,14 +38,6 @@ class ToolSpec:
     name: str
     description: str
     input_schema: Mapping[str, Any]
-
-
-@dataclass(frozen=True)
-class ToolCall:
-    """A model's request to run a tool; the arguments are not validated yet."""
-
-    name: str
-    arguments: Mapping[str, Any]
 
 
 @dataclass(frozen=True)

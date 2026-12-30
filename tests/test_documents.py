@@ -32,7 +32,7 @@ def test_no_shared_word_returns_nothing() -> None:
 
 def test_lookup_tool_returns_each_match_with_its_id() -> None:
     registry = ToolRegistry([create_document_lookup(DOCUMENTS)])
-    assert registry.run(ToolCall("document_lookup", {"query": "paris"})) == (
+    assert registry.run(ToolCall("call_1", "document_lookup", {"query": "paris"})) == (
         "[tower] Eiffel Tower\nThe tower in Paris is 330 metres tall.\n\n"
         "[river] Seine\nThe river in Paris is 777 km long."
     )

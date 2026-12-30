@@ -42,7 +42,7 @@ def test_registry_runs_the_tool_named_in_the_call() -> None:
     registry = ToolRegistry([REPEAT, shout])
 
     assert registry.tools == (REPEAT, shout)
-    assert registry.run(ToolCall("shout", {"text": "ab"})) == "AB"
+    assert registry.run(ToolCall("call_1", "shout", {"text": "ab"})) == "AB"
 
 
 def test_registry_specs_can_be_offered_to_an_llm_client() -> None:
@@ -65,4 +65,4 @@ def test_registry_rejects_duplicate_names() -> None:
 
 def test_unknown_tool_error_lists_the_available_tools() -> None:
     with pytest.raises(UnknownToolError, match="'search'; available tools: repeat"):
-        ToolRegistry([REPEAT]).run(ToolCall("search", {}))
+        ToolRegistry([REPEAT]).run(ToolCall("call_1", "search", {}))

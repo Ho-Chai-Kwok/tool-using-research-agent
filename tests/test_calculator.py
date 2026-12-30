@@ -31,7 +31,7 @@ def test_rejects_anything_else_with_a_clear_error(expression: str, message: str)
 
 
 def test_calculator_tool_runs_through_the_registry() -> None:
-    call = ToolCall("calculator", {"expression": "(2 + 3) * 4"})
+    call = ToolCall("call_1", "calculator", {"expression": "(2 + 3) * 4"})
     assert ToolRegistry([CALCULATOR]).run(call) == "20"
 
 

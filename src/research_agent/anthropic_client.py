@@ -17,8 +17,8 @@ class AnthropicClient:
         self._model = model
 
     def complete(self, messages: Sequence[Message], tools: Sequence[ToolSpec] = ()) -> LLMResponse:
-        # Dropping the tools silently would leave the model guessing instead of using them.
-        if tools:
+        # Dropping tools or their results silently would leave the model guessing.
+        if tools or any(m.tool_calls or m.role == "tool" for m in messages):
             raise NotImplementedError("AnthropicClient does not support tools yet")
         # The system prompt is a separate parameter in this API, not a message.
         system = "\n\n".join(m.content for m in messages if m.role == "system")
