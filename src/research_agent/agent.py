@@ -2,8 +2,10 @@
 
 from dataclasses import dataclass
 
-from research_agent.llm import LLMClient, Message
-from research_agent.tools import ToolRegistry
+from pydantic import ValidationError
+
+from research_agent.llm import LLMClient, Message, ToolCall
+from research_agent.tools import ToolRegistry, UnknownToolError
 
 
 @dataclass(frozen=True)
@@ -12,6 +14,22 @@ class AgentRun:
 
     answer: str | None  # None when the step limit was reached first.
     messages: tuple[Message, ...]
+
+
+def _run_tool(call: ToolCall, registry: ToolRegistry) -> str:
+    """Run one call, turning mistakes the model can correct into a result it can read."""
+    try:
+        return registry.run(call)
+    except ValidationError as error:
+        # Pydantic's own text adds documentation links, which only cost tokens here.
+        details = "; ".join(
+            f"{'.'.join(map(str, item['loc'])) or 'arguments'}: {item['msg']}"
+            for item in error.errors()
+        )
+        return f"Error: invalid arguments for {call.name}: {details}"
+    except (UnknownToolError, ValueError) as error:
+        return f"Error: {error}"
+    # Anything else is a bug in a tool, which the model cannot fix, so it ends the run.
 
 
 def run_agent(
@@ -28,5 +46,5 @@ def run_agent(
         if not response.tool_calls:
             return AgentRun(response.text, tuple(messages))
         for call in response.tool_calls:
-            messages.append(Message("tool", registry.run(call), tool_call_id=call.id))
+            messages.append(Message("tool", _run_tool(call, registry), tool_call_id=call.id))
     return AgentRun(None, tuple(messages))

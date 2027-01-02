@@ -25,7 +25,7 @@ class Tool[ArgsT: BaseModel]:
 
     def run(self, arguments: Mapping[str, Any]) -> str:
         """Validate the model's raw arguments, then call the function with the typed result."""
-        # The ValidationError is not caught here: the agent loop decides how to report it.
+        # The ValidationError is not caught here: the agent loop reports it to the model.
         return self.func(self.args_model.model_validate(dict(arguments)))
 
 
